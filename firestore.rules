@@ -1,0 +1,149 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      // Authoritative Firestore admin directory check (no hardcoded email allowlist).
+      // Provision authorized admin UIDs under /admins/{uid} before deploying rules.
+      return isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredRole', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredRole', 'phone', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.preferredRole is string && data.preferredRole in ['rider', 'driver']
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTripReceipt(data, userId) {
+      return data.keys().hasAll(['ownerId', 'tripId', 'pickupAddress', 'dropoffAddress', 'farePgk', 'paymentMethod', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'tripId', 'pickupAddress', 'dropoffAddress', 'farePgk', 'paymentMethod', 'status', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.tripId is string && data.tripId.size() >= 1 && data.tripId.size() <= 64 && data.tripId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.pickupAddress is string && data.pickupAddress.size() >= 1 && data.pickupAddress.size() <= 200
+        && data.dropoffAddress is string && data.dropoffAddress.size() >= 1 && data.dropoffAddress.size() <= 200
+        && data.farePgk is number && data.farePgk >= 0 && data.farePgk <= 10000
+        && data.paymentMethod is string && data.paymentMethod in ['cash', 'mobile', 'card', 'wallet']
+        && data.status is string && data.status in ['completed', 'paid', 'cancelled']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedPlace(data, userId) {
+      return data.keys().hasAll(['ownerId', 'label', 'address', 'lat', 'lng', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'label', 'address', 'lat', 'lng', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 200
+        && data.lat is number && data.lat >= -15 && data.lat <= 0
+        && data.lng is number && data.lng >= 140 && data.lng <= 156
+        && data.createdAt is timestamp;
+    }
+
+    // Bootstrapped admin directory (read-only for verified self-check)
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // Owner-isolated user profiles (PII protected)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredRole', 'phone', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Archived PGK trip receipts (immutable after creation except admin correction)
+      match /receipts/{receiptId} {
+        allow get: if isValidId(userId) && isValidId(receiptId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(receiptId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidTripReceipt(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(receiptId)
+          && isAdmin()
+          && isValidTripReceipt(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isValidId(userId) && isValidId(receiptId) && isAdmin();
+      }
+
+      // Saved Port Moresby landmarks
+      match /savedPlaces/{placeId} {
+        allow get: if isValidId(userId) && isValidId(placeId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(placeId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidSavedPlace(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(placeId)
+          && isValidSavedPlace(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'address', 'lat', 'lng']))
+          );
+        allow delete: if isValidId(userId) && isValidId(placeId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

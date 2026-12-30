@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated JoyRide PNG user preferences and cloud sync metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "preferredRole": { "type": "string", "enum": ["rider", "driver", "admin"] },
+        "phone": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "preferredRole", "createdAt", "updatedAt"]
+    },
+    "TripReceipt": {
+      "title": "TripReceipt",
+      "description": "Cloud-synced completed PGK trip receipt archived under a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pickupAddress": { "type": "string", "maxLength": 200 },
+        "dropoffAddress": { "type": "string", "maxLength": 200 },
+        "farePgk": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "mobile", "card", "wallet"] },
+        "status": { "type": "string", "enum": ["completed", "paid", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "tripId", "pickupAddress", "dropoffAddress", "farePgk", "paymentMethod", "status", "createdAt"]
+    },
+    "SavedPlace": {
+      "title": "SavedPlace",
+      "description": "Rider saved Port Moresby pickup/dropoff landmark.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 200 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "address", "lat", "lng", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated JoyRide PNG account settings (contains PII like phone; strictly owner or admin readable)."
+    },
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/TripReceipt" },
+      "description": "Owner-isolated archived PGK trip receipts."
+    },
+    "/users/{userId}/savedPlaces/{placeId}": {
+      "schema": { "$ref": "#/entities/SavedPlace" },
+      "description": "Owner-isolated saved Port Moresby locations."
+    }
+  }
+}

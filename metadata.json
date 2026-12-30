@@ -1,0 +1,6 @@
+{
+  "name": "JoyRide PNG",
+  "description": "Port Moresby taxi and cab hailing platform unifying Rider, Driver Partner, and Admin Operations over one real-time Express and Socket.io backend.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
