@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -254,7 +254,7 @@ export function DriverApp({
       if (payload.driver_id && payload.driver_id !== driver.id) return;
       playIncomingRideChime();
       setCountdown(30);
-      setStatusMessage(`Direct dispatch offer: ${payload.trip.pickup_address} → ${payload.trip.dropoff_address}`);
+      setStatusMessage(`Direct dispatch offer: ${payload.trip.pickup_address} â†’ ${payload.trip.dropoff_address}`);
       void fetchDriverState();
     });
 
@@ -277,7 +277,7 @@ export function DriverApp({
         if (payload.stage === 'paid') {
           setAwaitingPaymentTrip(null);
           setStatusMessage(
-            `Payment received (${payload.trip.payment_method?.toUpperCase() || 'PAID'}) — Receipt ${payload.receipt_number || payload.trip.receipt_number || ''} finalized.`
+            `Payment received (${payload.trip.payment_method?.toUpperCase() || 'PAID'}) â€” Receipt ${payload.receipt_number || payload.trip.receipt_number || ''} finalized.`
           );
         } else {
           setAwaitingPaymentTrip(payload.trip);
@@ -313,7 +313,7 @@ export function DriverApp({
       const notif = payload.notification;
       if (notif?.title || notif?.body) {
         setStatusMessage(
-          notif.title && notif.body ? `${notif.title} — ${notif.body}` : notif.title || notif.body || ''
+          notif.title && notif.body ? `${notif.title} â€” ${notif.body}` : notif.title || notif.body || ''
         );
       }
     });
@@ -530,7 +530,7 @@ export function DriverApp({
           playIncomingRideChime();
           setActiveTrip(res.auto_allocated_trip);
           setStatusMessage(
-            `Queued trip auto-allocated! Pickup: ${res.auto_allocated_trip.pickup_address} → ${res.auto_allocated_trip.dropoff_address}.`
+            `Queued trip auto-allocated! Pickup: ${res.auto_allocated_trip.pickup_address} â†’ ${res.auto_allocated_trip.dropoff_address}.`
           );
           void fetchDriverState();
         } else if (!quiet) {
@@ -625,7 +625,7 @@ export function DriverApp({
       if (!res.driver.is_online) {
         stopGpsTracking();
         setStatusMessage(
-          'You are now Offline — phone GPS streaming has stopped and your vehicle is hidden from the Operations Hub map.'
+          'You are now Offline â€” phone GPS streaming has stopped and your vehicle is hidden from the Operations Hub map.'
         );
       } else {
         void acquireWakeLock();
@@ -633,11 +633,11 @@ export function DriverApp({
           playIncomingRideChime();
           setActiveTrip(res.auto_allocated_trip);
           setStatusMessage(
-            `Available for Business! Queued trip auto-allocated: ${res.auto_allocated_trip.pickup_address} → ${res.auto_allocated_trip.dropoff_address}.`
+            `Available for Business! Queued trip auto-allocated: ${res.auto_allocated_trip.pickup_address} â†’ ${res.auto_allocated_trip.dropoff_address}.`
           );
         } else {
           setStatusMessage(
-            'You are now Available for Business — phone GPS is streaming live to the Operations Hub map.'
+            'You are now Available for Business â€” phone GPS is streaming live to the Operations Hub map.'
           );
         }
         if (typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -652,7 +652,7 @@ export function DriverApp({
                   'Location access was revoked. Re-enable Location in browser/phone settings to resume live tracking.'
                 );
               } else {
-                setGpsErrorDetail('Waiting for a strong phone GPS signal…');
+                setGpsErrorDetail('Waiting for a strong phone GPS signalâ€¦');
               }
             },
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -740,7 +740,7 @@ export function DriverApp({
           );
         } else {
           setGpsErrorDetail(
-            'Phone GPS update paused — ensure Location/GPS is enabled and keep this screen open.'
+            'Phone GPS update paused â€” ensure Location/GPS is enabled and keep this screen open.'
           );
         }
       },
@@ -787,7 +787,7 @@ export function DriverApp({
               );
             },
             () => {
-              setGpsErrorDetail('GPS re-sync after returning to foreground is pending — retrying automatically.');
+              setGpsErrorDetail('GPS re-sync after returning to foreground is pending â€” retrying automatically.');
             },
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
           );
@@ -810,7 +810,7 @@ export function DriverApp({
       return;
     }
     if (!driver.is_online) {
-      setErrorMessage('Toggle Available for Business first — live GPS streaming stays off while you are offline.');
+      setErrorMessage('Toggle Available for Business first â€” live GPS streaming stays off while you are offline.');
       return;
     }
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -860,7 +860,7 @@ export function DriverApp({
       );
       if (action === 'start') {
         setPinInput('');
-        setStatusMessage('4-Digit Rider PIN verified! Trip commenced — calculation active from pickup.');
+        setStatusMessage('4-Digit Rider PIN verified! Trip commenced â€” calculation active from pickup.');
       } else if (action === 'complete' && res.trip) {
         setActiveTrip(null);
         setAwaitingPaymentTrip(res.trip);
@@ -981,16 +981,16 @@ export function DriverApp({
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/15" />
           <div className="relative z-10 p-6 sm:p-9 text-white space-y-3">
             <p className="text-xs font-semibold text-emerald-300">
-              JoyRide PNG · {t(lang, 'driverApp')}
+              JoyRide PNG Â· {t(lang, 'driverApp')}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-[1.12] text-balance max-w-lg">
               Drive on your schedule. Keep {driverSharePct}% of every fare.
             </h1>
             <p className="text-sm text-slate-200 leading-relaxed max-w-md">
-              Distance-based fares charged at {formatPGK(perKmRate)}/km — taxi owners earn {driverSharePct}% and {100 - driverSharePct}% goes to JoyRide PNG.
+              Distance-based fares charged at {formatPGK(perKmRate)}/km â€” taxi owners earn {driverSharePct}% and {100 - driverSharePct}% goes to JoyRide PNG.
             </p>
             <p className="text-xs text-slate-300 pt-1">
-              PGK daily payouts · MVIL verified fleet · Digicel, Vodafone &amp; Telikom PNG
+              PGK daily payouts Â· MVIL verified fleet Â· Digicel, Vodafone &amp; Telikom PNG
             </p>
           </div>
         </div>
@@ -1087,8 +1087,8 @@ export function DriverApp({
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate tabular-nums">
-              {driver.username ? `@${driver.username} · ` : ''}
-              {driver.vehicle_plate} · ★ {driver.rating.toFixed(2)} · {driver.total_trips} trips
+              {driver.username ? `@${driver.username} Â· ` : ''}
+              {driver.vehicle_plate} Â· â˜… {driver.rating.toFixed(2)} Â· {driver.total_trips} trips
             </p>
           </div>
         </div>
@@ -1107,7 +1107,7 @@ export function DriverApp({
                   driver.is_busy || activeTrip ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
                 }`}
               />
-              {driver.is_busy || activeTrip ? 'Busy · On Trip' : 'Available for Business'}
+              {driver.is_busy || activeTrip ? 'Busy Â· On Trip' : 'Available for Business'}
             </span>
           )}
           <button
@@ -1207,7 +1207,7 @@ export function DriverApp({
       {/* Low Rating Flag Alert */}
       {driver.flagged_for_review && (
         <div className="mx-5 sm:mx-6 mt-3 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300">
-          Quality notice: Rating fell below 3.5★ — account queued for JoyRide Admin quality review.
+          Quality notice: Rating fell below 3.5â˜… â€” account queued for JoyRide Admin quality review.
         </div>
       )}
 
@@ -1227,15 +1227,15 @@ export function DriverApp({
                 {gpsPermission === 'unsupported'
                   ? 'Phone GPS unavailable on this browser'
                   : gpsPermission === 'denied'
-                  ? 'Phone GPS permission blocked — going online is disabled'
+                  ? 'Phone GPS permission blocked â€” going online is disabled'
                   : 'Phone GPS access required to go Available for Business'}
               </p>
               <p className="leading-relaxed opacity-90">
                 {gpsPermission === 'unsupported'
                   ? 'Open the JoyRide PNG Driver Partner portal on a smartphone with Chrome or Safari to share live phone GPS.'
                   : gpsPermission === 'denied'
-                  ? 'To re-enable Location: tap the lock / site-settings icon in your address bar (or phone Settings → Privacy → Location → Browser → Allow), then tap Retry GPS Permission.'
-                  : 'JoyRide PNG uses your phone’s built-in GPS only — no vehicle hardware tracker needed. Location is only shared while you are Available for Business.'}
+                  ? 'To re-enable Location: tap the lock / site-settings icon in your address bar (or phone Settings â†’ Privacy â†’ Location â†’ Browser â†’ Allow), then tap Retry GPS Permission.'
+                  : 'JoyRide PNG uses your phoneâ€™s built-in GPS only â€” no vehicle hardware tracker needed. Location is only shared while you are Available for Business.'}
               </p>
             </div>
           </div>
@@ -1247,7 +1247,7 @@ export function DriverApp({
               className="min-h-[40px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${gpsRequestBusy ? 'animate-spin' : ''}`} />
-              {gpsRequestBusy ? 'Checking GPS…' : 'Retry GPS Permission'}
+              {gpsRequestBusy ? 'Checking GPSâ€¦' : 'Retry GPS Permission'}
             </button>
           )}
         </div>
@@ -1267,11 +1267,11 @@ export function DriverApp({
               <p className="leading-relaxed">
                 {isPaused
                   ? ageSec !== null && ageSec > 30
-                    ? `GPS signal paused (${ageSec}s since last ping) — keep this screen open and check your phone signal so Operations Hub sees your live vehicle movement.`
-                    : 'Tab was backgrounded — browsers may pause phone GPS updates when the screen locks or switches apps.'
+                    ? `GPS signal paused (${ageSec}s since last ping) â€” keep this screen open and check your phone signal so Operations Hub sees your live vehicle movement.`
+                    : 'Tab was backgrounded â€” browsers may pause phone GPS updates when the screen locks or switches apps.'
                   : gpsErrorDetail
                   ? gpsErrorDetail
-                  : 'Screen Wake Lock is inactive — tap Keep Screen Awake so your phone keeps streaming live GPS while on duty.'}
+                  : 'Screen Wake Lock is inactive â€” tap Keep Screen Awake so your phone keeps streaming live GPS while on duty.'}
               </p>
             </div>
             {showWakeWarn ? (
@@ -1404,10 +1404,10 @@ export function DriverApp({
                       ? 'Phone GPS blocked'
                       : (() => {
                           const ts = lastGpsSyncAt ?? driver.last_loc_ts ?? null;
-                          if (!ts) return 'Phone GPS active — awaiting first fix…';
+                          if (!ts) return 'Phone GPS active â€” awaiting first fixâ€¦';
                           const sec = Math.max(0, Math.round((gpsNowTick - ts) / 1000));
                           if (sec > 30) return `GPS signal paused (${sec}s ago)`;
-                          return `Phone GPS live · ${sec}s ago${gpsAccuracyM ? ` · ±${gpsAccuracyM}m` : ''}`;
+                          return `Phone GPS live Â· ${sec}s ago${gpsAccuracyM ? ` Â· Â±${gpsAccuracyM}m` : ''}`;
                         })()}
                   </span>
                 </span>
@@ -1455,14 +1455,14 @@ export function DriverApp({
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                       {TRIP_STATUS_LABELS[activeTrip.status]}
                       {activeTrip.service_mode === 'charter'
-                        ? ` · Charter (${activeTrip.charter_hours || 2}h)`
+                        ? ` Â· Charter (${activeTrip.charter_hours || 2}h)`
                         : ''}
                     </span>
                     <p className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">
-                      {activeTrip.rider_name} · {activeTrip.rider_phone}
+                      {activeTrip.rider_name} Â· {activeTrip.rider_phone}
                     </p>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                      {activeTrip.pickup_address} → {activeTrip.dropoff_address}
+                      {activeTrip.pickup_address} â†’ {activeTrip.dropoff_address}
                     </p>
                     {activeTrip.charter_stops && (
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1478,7 +1478,7 @@ export function DriverApp({
                       Owners {100 - Math.round(activeTrip.commission_pct_applied ?? 20)}%: {formatPGK(activeTrip.driver_earning)}
                     </p>
                     <p className="text-[11px] text-slate-500 font-mono tabular-nums">
-                      Company {Math.round(activeTrip.commission_pct_applied ?? 20)}%: {formatPGK(activeTrip.admin_commission)} · Fare {formatPGK(activeTrip.fare)}
+                      Company {Math.round(activeTrip.commission_pct_applied ?? 20)}%: {formatPGK(activeTrip.admin_commission)} Â· Fare {formatPGK(activeTrip.fare)}
                     </p>
                   </div>
                 </div>
@@ -1559,7 +1559,7 @@ export function DriverApp({
                         type="text"
                         maxLength={4}
                         value={pinInput}
-                        onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
+                        onChange={(e) => setPinInput((e.target.value ?? '').replace(/\D/g, ''))}
                         placeholder="PIN"
                         className="w-28 min-h-[44px] px-3 py-2 text-center font-mono text-base font-bold tracking-widest rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
                       />
@@ -1587,8 +1587,8 @@ export function DriverApp({
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                        Driven {(activeTrip.actual_distance_km ?? 0).toFixed(2)} km ·{' '}
-                        {activeTrip.actual_duration_min ?? 0} min elapsed · Route quote {formatPGK(activeTrip.fare)}
+                        Driven {(activeTrip.actual_distance_km ?? 0).toFixed(2)} km Â·{' '}
+                        {activeTrip.actual_duration_min ?? 0} min elapsed Â· Route quote {formatPGK(activeTrip.fare)}
                       </p>
                     </div>
                     <button
@@ -1608,7 +1608,7 @@ export function DriverApp({
                   <div className="p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/25 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                        Drop-off Complete · You are Available
+                        Drop-off Complete Â· You are Available
                       </span>
                       <button
                         type="button"
@@ -1621,7 +1621,7 @@ export function DriverApp({
                     </div>
                     <div className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5 tabular-nums">
                       <p>
-                        {awaitingPaymentTrip.rider_name} · {awaitingPaymentTrip.dropoff_address.split(',')[0]} ·{' '}
+                        {awaitingPaymentTrip.rider_name} Â· {awaitingPaymentTrip.dropoff_address.split(',')[0]} Â·{' '}
                         <span className="font-mono font-bold">{formatPGK(awaitingPaymentTrip.fare)}</span>
                       </p>
                       <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
@@ -1629,7 +1629,7 @@ export function DriverApp({
                         <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                           {formatPGK(awaitingPaymentTrip.driver_earning)}
                         </span>{' '}
-                        · Company {Math.round(awaitingPaymentTrip.commission_pct_applied ?? 20)}%:{' '}
+                        Â· Company {Math.round(awaitingPaymentTrip.commission_pct_applied ?? 20)}%:{' '}
                         <span className="font-semibold">{formatPGK(awaitingPaymentTrip.admin_commission)}</span>
                       </p>
                     </div>
@@ -1656,16 +1656,16 @@ export function DriverApp({
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-semibold text-amber-900 dark:text-amber-300 tabular-nums">
-                              {isDirectOffer ? 'Direct Dispatch Offer · ' : 'Incoming '}
+                              {isDirectOffer ? 'Direct Dispatch Offer Â· ' : 'Incoming '}
                               {getCabCategoryLabel(tr.vehicle_class)}
-                              {tr.service_mode === 'charter' ? ` (${tr.charter_hours || 2}h Charter)` : ''} · {countdown}s
+                              {tr.service_mode === 'charter' ? ` (${tr.charter_hours || 2}h Charter)` : ''} Â· {countdown}s
                             </span>
                             <span className="font-mono text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                               +{formatPGK(tr.driver_earning)}
                             </span>
                           </div>
                           <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                            {tr.pickup_address} → {tr.dropoff_address}
+                            {tr.pickup_address} â†’ {tr.dropoff_address}
                           </p>
                           {tr.charter_stops && (
                             <p className="text-[11px] text-slate-600 dark:text-slate-300">
@@ -1673,14 +1673,14 @@ export function DriverApp({
                             </p>
                           )}
                           <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
-                            Rider: {tr.rider_name} · {tr.distance_km} km · ~{tr.duration_min} min · Total {formatPGK(tr.fare)}
+                            Rider: {tr.rider_name} Â· {tr.distance_km} km Â· ~{tr.duration_min} min Â· Total {formatPGK(tr.fare)}
                           </p>
                           <p className="text-[11px] font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                             Owners {100 - Math.round(tr.commission_pct_applied ?? 20)}%:{' '}
                             <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                               {formatPGK(tr.driver_earning)}
                             </span>{' '}
-                            · Company {Math.round(tr.commission_pct_applied ?? 20)}%:{' '}
+                            Â· Company {Math.round(tr.commission_pct_applied ?? 20)}%:{' '}
                             <span className="font-semibold">{formatPGK(tr.admin_commission)}</span>
                           </p>
                           <div className="h-1.5 w-full bg-amber-200 dark:bg-amber-900 rounded-sm overflow-hidden">
@@ -1715,7 +1715,7 @@ export function DriverApp({
                   <div className="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
                       {driver.is_online
-                        ? 'Available for Business — Live on Admin Map'
+                        ? 'Available for Business â€” Live on Admin Map'
                         : 'You are currently offline'}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1805,7 +1805,7 @@ export function DriverApp({
                           Week total revenue generation
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                          {cw.week_start} to {cw.week_end} · {cw.trips_count} ride{cw.trips_count === 1 ? '' : 's'} · {ownerPct}% owners / {companyPct}% company
+                          {cw.week_start} to {cw.week_end} Â· {cw.trips_count} ride{cw.trips_count === 1 ? '' : 's'} Â· {ownerPct}% owners / {companyPct}% company
                         </p>
                       </div>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums">
@@ -1901,7 +1901,7 @@ export function DriverApp({
                               <td className="py-2 px-3 text-slate-900 dark:text-white whitespace-nowrap">
                                 {wk.label}
                                 <span className="block text-[10px] text-slate-500 font-normal">
-                                  {wk.week_start} – {wk.week_end}
+                                  {wk.week_start} â€“ {wk.week_end}
                                 </span>
                               </td>
                               <td className="py-2 px-3 text-right font-mono">{wk.trips_count}</td>
@@ -1942,7 +1942,7 @@ export function DriverApp({
                         />
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                        {progress}/{inc.target_trips} trips · Min rating {inc.min_rating}★
+                        {progress}/{inc.target_trips} trips Â· Min rating {inc.min_rating}â˜…
                       </p>
                     </div>
                   );
@@ -2078,10 +2078,10 @@ export function DriverApp({
                     <div key={tr.id} className="p-4 flex items-start justify-between gap-3 bg-white dark:bg-slate-900">
                       <div className="min-w-0 space-y-0.5">
                         <p className="font-semibold text-slate-900 dark:text-white truncate">
-                          {tr.pickup_address.split(',')[0]} → {tr.dropoff_address.split(',')[0]}
+                          {tr.pickup_address.split(',')[0]} â†’ {tr.dropoff_address.split(',')[0]}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {tr.rider_name} · {tr.distance_km} km · {TRIP_STATUS_LABELS[tr.status]} · Fare{' '}
+                          {tr.rider_name} Â· {tr.distance_km} km Â· {TRIP_STATUS_LABELS[tr.status]} Â· Fare{' '}
                           <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
                             {formatPGK(tr.fare)}
                           </span>
@@ -2092,11 +2092,11 @@ export function DriverApp({
                             <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                               {formatPGK(tr.driver_earning)}
                             </span>{' '}
-                            · Company {companyPct}%:{' '}
+                            Â· Company {companyPct}%:{' '}
                             <span className="font-semibold text-slate-700 dark:text-slate-200">
                               {formatPGK(tr.admin_commission)}
                             </span>
-                            {tip > 0 ? ` · Tip +${formatPGK(tip)}` : ''}
+                            {tip > 0 ? ` Â· Tip +${formatPGK(tip)}` : ''}
                           </p>
                         )}
                       </div>
@@ -2133,7 +2133,7 @@ export function DriverApp({
                 <div key={r.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                   <div className="flex justify-between font-semibold">
                     <span className="text-slate-900 dark:text-white">{r.from_user_name}</span>
-                    <span className="text-amber-500">{'★'.repeat(r.stars)}</span>
+                    <span className="text-amber-500">{'â˜…'.repeat(r.stars)}</span>
                   </div>
                   {r.comment && <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{r.comment}</p>}
                 </div>
@@ -2238,7 +2238,7 @@ export function DriverApp({
                     Allow Phone GPS Location
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Phone-only tracking · No hardware GPS required
+                    Phone-only tracking Â· No hardware GPS required
                   </p>
                 </div>
               </div>
@@ -2257,16 +2257,16 @@ export function DriverApp({
                 JoyRide PNG requires your phone&apos;s built-in GPS location to receive nearby and queued trip dispatches and display your vehicle movement live on the Operations Hub map.
               </p>
               <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                <li>• Location streaming stays <strong className="text-slate-900 dark:text-white">OFF</strong> while you are offline or signed out.</li>
-                <li>• Live tracking starts <strong className="text-slate-900 dark:text-white">only</strong> when you toggle <em>Available for Business</em>.</li>
-                <li>• Keep this screen open while online — Screen Wake Lock activates automatically when supported.</li>
+                <li>â€¢ Location streaming stays <strong className="text-slate-900 dark:text-white">OFF</strong> while you are offline or signed out.</li>
+                <li>â€¢ Live tracking starts <strong className="text-slate-900 dark:text-white">only</strong> when you toggle <em>Available for Business</em>.</li>
+                <li>â€¢ Keep this screen open while online â€” Screen Wake Lock activates automatically when supported.</li>
               </ul>
             </div>
 
             {(gpsPermission === 'denied' || gpsErrorDetail) && (
               <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 leading-relaxed">
                 {gpsErrorDetail ||
-                  'Location access is currently blocked in your browser or phone settings. Tap the lock/site-settings icon → Location → Allow, then tap Retry GPS Permission.'}
+                  'Location access is currently blocked in your browser or phone settings. Tap the lock/site-settings icon â†’ Location â†’ Allow, then tap Retry GPS Permission.'}
               </div>
             )}
 
@@ -2286,7 +2286,7 @@ export function DriverApp({
               >
                 <LocateFixed className="w-4 h-4" />
                 {gpsRequestBusy
-                  ? 'Requesting GPS…'
+                  ? 'Requesting GPSâ€¦'
                   : gpsPermission === 'denied'
                   ? 'Retry GPS Permission'
                   : 'Allow Phone GPS'}

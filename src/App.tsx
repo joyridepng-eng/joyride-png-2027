@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   Bell,
@@ -39,7 +39,7 @@ interface ToastMessage {
 
 /**
  * Strictly isolate the 3 JoyRide PNG platforms by dedicated route/portal:
- * - `/rider`  or `/?portal=rider`  -> JoyRide Rider App (General Public · Instant Guest Booking)
+ * - `/rider`  or `/?portal=rider`  -> JoyRide Rider App (General Public Â· Instant Guest Booking)
  * - `/driver` or `/?portal=driver` -> JoyRide Driver Partner App (Licensed Taxi & Cab Drivers only)
  * - `/admin`  or `/?portal=admin`  -> JoyRide Admin Console (Authorized Administrators only; active default view)
  * No public portal switcher or cross-portal links are ever shown.
@@ -48,7 +48,7 @@ function resolvePortal(): PortalRole {
   if (typeof window === 'undefined') return 'admin';
   const params = new URLSearchParams(window.location.search);
   const queryPortal = params.get('portal')?.toLowerCase();
-  const firstSegment = window.location.pathname.toLowerCase().replace(/^\/+|\/+$/g, '').split('/')[0];
+  const firstSegment = (window.location.pathname ?? '').toLowerCase().replace(/^\/+|\/+$/g, '').split('/')[0];
   const candidate = queryPortal || firstSegment;
   if (!candidate) {
     const appRole = import.meta.env.VITE_APP_ROLE;
@@ -63,7 +63,7 @@ function isDispatchRadarRoute(): boolean {
   if (typeof window === 'undefined') return false;
   const params = new URLSearchParams(window.location.search);
   const queryPortal = params.get('portal')?.toLowerCase();
-  const firstSegment = window.location.pathname.toLowerCase().replace(/^\/+|\/+$/g, '').split('/')[0];
+  const firstSegment = (window.location.pathname ?? '').toLowerCase().replace(/^\/+|\/+$/g, '').split('/')[0];
   const candidate = queryPortal || firstSegment;
   return candidate === 'dispatch' || candidate === 'radar';
 }
@@ -129,7 +129,7 @@ export default function App() {
           {
             id,
             kind: 'sms',
-            title: `${payload.carrier_label || 'PNG SMS'} · ${payload.to}`,
+            title: `${payload.carrier_label || 'PNG SMS'} Â· ${payload.to}`,
             body: payload.message,
             code: payload.code_hint,
           },
@@ -321,7 +321,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Viewport — Responsive Full-Presence Platform Canvas */}
+      {/* Main Viewport â€” Responsive Full-Presence Platform Canvas */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {portal === 'rider' && (
           <div className="max-w-6xl mx-auto">
@@ -364,7 +364,7 @@ export default function App() {
         className="border-t mt-auto print:hidden"
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <span>JoyRide PNG · Port Moresby, Papua New Guinea · PGK</span>
+          <span>JoyRide PNG Â· Port Moresby, Papua New Guinea Â· PGK</span>
           <div className="flex flex-wrap items-center gap-4">
             <ThemePicker
               portal={portal}

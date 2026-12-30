@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed, Navigation } from 'lucide-react';
@@ -126,7 +126,7 @@ interface NationalRoadCorridor {
 let cachedNationalRoads: NationalRoadCorridor[] | null = null;
 
 function escapeHtml(text: string): string {
-  return text
+  return String(text ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -639,7 +639,7 @@ export function PortMoresbyMap({
         opacity: isNational ? 0.5 : 0.35,
         dashArray: isNational ? undefined : '4 4',
       })
-        .bindTooltip(`<strong>${escapeHtml(road.name)}</strong><br/>${escapeHtml(road.badge)} · Port Moresby`, {
+        .bindTooltip(`<strong>${escapeHtml(road.name)}</strong><br/>${escapeHtml(road.badge)} Â· Port Moresby`, {
           sticky: true,
           direction: 'top',
         })
@@ -929,7 +929,7 @@ export function PortMoresbyMap({
     for (const sos of sosAlerts.filter((a) => a.status === 'active')) {
       L.marker([sos.lat, sos.lng], { icon: createPinIcon('sos'), zIndexOffset: 900 })
         .bindTooltip(
-          `<strong>EMERGENCY SOS</strong> · ${escapeHtml(sos.user_name)}<br/>${escapeHtml(sos.note)}`,
+          `<strong>EMERGENCY SOS</strong> Â· ${escapeHtml(sos.user_name)}<br/>${escapeHtml(sos.note)}`,
           { direction: 'top', offset: [0, -14] }
         )
         .addTo(group);
@@ -1023,16 +1023,16 @@ export function PortMoresbyMap({
       const riderStatusText = TRIP_STATUS_LABELS[trip.status] || trip.status.toUpperCase();
       const etaText =
         trip.status === 'accepted' && typeof trip.driver_eta_min === 'number'
-          ? ` · Driver ~${trip.driver_eta_min} min away`
+          ? ` Â· Driver ~${trip.driver_eta_min} min away`
           : '';
       L.marker([trip.pickup_lat, trip.pickup_lng], {
         icon: createPinIcon(isTripSearching ? 'searching' : 'pickup'),
         zIndexOffset: 280,
       })
         .bindTooltip(
-          `<strong>${escapeHtml(trip.rider_name)}</strong> · ${escapeHtml(riderStatusText)}${escapeHtml(etaText)}<br/>${escapeHtml(
+          `<strong>${escapeHtml(trip.rider_name)}</strong> Â· ${escapeHtml(riderStatusText)}${escapeHtml(etaText)}<br/>${escapeHtml(
             trip.pickup_address
-          )}${trip.driver_name ? ` · Cab: ${escapeHtml(trip.driver_name)} (${escapeHtml(trip.vehicle_plate || '')})` : ''}`,
+          )}${trip.driver_name ? ` Â· Cab: ${escapeHtml(trip.driver_name)} (${escapeHtml(trip.vehicle_plate || '')})` : ''}`,
           { direction: 'top', offset: [0, -10] }
         )
         .addTo(group);
@@ -1063,7 +1063,7 @@ export function PortMoresbyMap({
         icon: createUserLocationIcon(),
         zIndexOffset: 340,
       })
-        .bindTooltip(escapeHtml(userLocation.label || 'Live GPS · You are here'), {
+        .bindTooltip(escapeHtml(userLocation.label || 'Live GPS Â· You are here'), {
           direction: 'top',
           offset: [0, -10],
         })
@@ -1165,7 +1165,7 @@ export function PortMoresbyMap({
       const gpsCopy = !drv.is_online
         ? 'Offline'
         : gpsState.stale
-        ? `⚠ Phone GPS signal lost (${gpsState.ageSec}s ago)`
+        ? `âš  Phone GPS signal lost (${gpsState.ageSec}s ago)`
         : gpsState.awaiting
         ? 'Awaiting first phone GPS ping'
         : `Phone GPS live (${gpsState.ageSec}s ago)`;
@@ -1178,11 +1178,11 @@ export function PortMoresbyMap({
         : effectiveTripStatus === 'started'
         ? `On Active Trip${assignedTrip ? ` (${assignedTrip.rider_name})` : ''}`
         : isBusy
-        ? `Busy${drv.active_trip_status ? ` (${drv.active_trip_status})` : ' · On Active Trip'}`
-        : 'Available · Ready for order';
-      const tooltipHtml = `<strong>${escapeHtml(drv.name)}</strong> (${escapeHtml(drv.vehicle_plate)}) · ${escapeHtml(drv.level)}<br/>${escapeHtml(
+        ? `Busy${drv.active_trip_status ? ` (${drv.active_trip_status})` : ' Â· On Active Trip'}`
+        : 'Available Â· Ready for order';
+      const tooltipHtml = `<strong>${escapeHtml(drv.name)}</strong> (${escapeHtml(drv.vehicle_plate)}) Â· ${escapeHtml(drv.level)}<br/>${escapeHtml(
         statusLabel
-      )} · ${escapeHtml(drv.vehicle_type)}<br/><span style="color:${
+      )} Â· ${escapeHtml(drv.vehicle_type)}<br/><span style="color:${
         gpsState.stale ? '#ea580c' : gpsState.awaiting ? '#94a3b8' : '#16a34a'
       };font-weight:600;">${escapeHtml(gpsCopy)}</span>`;
       const zIndex = isHighlighted ? 550 : gpsState.stale ? 460 : assignedTrip ? 420 : drv.is_online ? (isBusy ? 180 : 240) : 50;
@@ -1313,7 +1313,7 @@ export function PortMoresbyMap({
           className="absolute bottom-7 right-3 z-[400] min-h-[34px] px-2.5 py-1.5 rounded-md bg-slate-950/85 hover:bg-slate-900 text-white backdrop-blur-md border border-white/15 shadow-lg inline-flex items-center gap-1.5 text-[11px] font-semibold disabled:opacity-60"
         >
           <LocateFixed className={`w-3.5 h-3.5 ${userLocation ? 'text-sky-400' : 'text-emerald-400'} ${locateBusy ? 'animate-spin' : ''}`} />
-          <span>{locateBusy ? 'Locating…' : 'My Location'}</span>
+          <span>{locateBusy ? 'Locatingâ€¦' : 'My Location'}</span>
         </button>
       )}
 
@@ -1359,7 +1359,7 @@ export function PortMoresbyMap({
         )}
       </div>
 
-      {/* Clean map overlays — degraded tile notice intentionally removed */}
+      {/* Clean map overlays â€” degraded tile notice intentionally removed */}
 
       {/* Rider Live Status & Assigned Driver Movement Overlay */}
       {riderStatusMonitor && (
@@ -1463,7 +1463,7 @@ export function PortMoresbyMap({
                       ? `${tr.driver_name} (${tr.vehicle_plate || 'Cab'})`
                       : 'Waiting for nearby cab'}
                     {tr.status === 'accepted' && typeof tr.driver_eta_min === 'number'
-                      ? ` · ${tr.driver_distance_km ?? '—'} km (~${tr.driver_eta_min}m)`
+                      ? ` Â· ${tr.driver_distance_km ?? 'â€”'} km (~${tr.driver_eta_min}m)`
                       : ''}
                   </p>
                 </button>
@@ -1482,7 +1482,7 @@ export function PortMoresbyMap({
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
             </span>
             <span className="text-xs font-semibold tracking-tight truncate">
-              {searchLabel || 'Scanning Port Moresby for nearby cabs…'}
+              {searchLabel || 'Scanning Port Moresby for nearby cabsâ€¦'}
             </span>
           </div>
         </div>
@@ -1490,3 +1490,4 @@ export function PortMoresbyMap({
     </div>
   );
 }
+

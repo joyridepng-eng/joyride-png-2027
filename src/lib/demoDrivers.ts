@@ -1,4 +1,4 @@
-import type { DriverRecord, TripRecord } from '../shared/types';
+﻿import type { DriverRecord, TripRecord } from '../shared/types';
 
 export const POM_DEMO_CENTER = { lat: -9.478, lng: 147.149 } as const;
 export const POM_DEMO_ZOOM = 12.5;
@@ -161,10 +161,10 @@ const ROUTE_DEFAULT_KIND: Record<DemoRouteId, TrafficZoneKind> = {
 };
 
 /**
- * Real Port Moresby CBD/Market zones (10–22 km/h) and Roundabouts/PMV stops (5–15 km/h, 2–6s dwell).
+ * Real Port Moresby CBD/Market zones (10â€“22 km/h) and Roundabouts/PMV stops (5â€“15 km/h, 2â€“6s dwell).
  */
 export const POM_TRAFFIC_ZONES: TrafficZoneSpec[] = [
-  // Roundabouts / Intersections / PMV Stops (brief 2–6s dwell/crawl)
+  // Roundabouts / Intersections / PMV Stops (brief 2â€“6s dwell/crawl)
   { id: 'konedobu_rbt', label: 'Konedobu Roundabout', kind: 'roundabout_pmv', lat: -9.46825, lng: 147.15545, radiusMeters: 180, minKmh: 5, maxKmh: 15, dwellSecRange: [2, 5] },
   { id: 'manu_pmv', label: '3 Mile / Manu PMV Stop', kind: 'roundabout_pmv', lat: -9.46991, lng: 147.18831, radiusMeters: 190, minKmh: 5, maxKmh: 15, dwellSecRange: [3, 6] },
   { id: 'fourmile_rbt', label: '4 Mile Roundabout', kind: 'roundabout_pmv', lat: -9.45210, lng: 147.18779, radiusMeters: 190, minKmh: 5, maxKmh: 15, dwellSecRange: [2, 5] },
@@ -172,7 +172,7 @@ export const POM_TRAFFIC_ZONES: TrafficZoneSpec[] = [
   { id: 'waigani_jct', label: 'Vision City / Waigani Jct', kind: 'roundabout_pmv', lat: -9.43860, lng: 147.18268, radiusMeters: 190, minKmh: 5, maxKmh: 15, dwellSecRange: [2, 5] },
   { id: 'koki_pmv', label: 'Koki Market PMV Bay', kind: 'roundabout_pmv', lat: -9.47722, lng: 147.17234, radiusMeters: 165, minKmh: 5, maxKmh: 14, dwellSecRange: [3, 6] },
   { id: 'gordons_pmv', label: 'Gordons Market PMV Bay', kind: 'roundabout_pmv', lat: -9.44518, lng: 147.19639, radiusMeters: 175, minKmh: 5, maxKmh: 14, dwellSecRange: [3, 6] },
-  // CBD / Market Zones (10–22 km/h)
+  // CBD / Market Zones (10â€“22 km/h)
   { id: 'town_cbd', label: 'Town CBD', kind: 'cbd_market', lat: -9.47664, lng: 147.14920, radiusMeters: 460, minKmh: 10, maxKmh: 22 },
   { id: 'boroko_plaza', label: 'Boroko CBD', kind: 'cbd_market', lat: -9.45964, lng: 147.19310, radiusMeters: 340, minKmh: 10, maxKmh: 22 },
   { id: 'six_mile_market', label: '6 Mile / Saraga Market', kind: 'cbd_market', lat: -9.45250, lng: 147.20780, radiusMeters: 360, minKmh: 10, maxKmh: 22 },
@@ -225,7 +225,7 @@ export function getPortMoresbyTrafficStatus(nowMs = Date.now()): PortMoresbyTraf
     periodLabel,
     multiplier,
     pomTime,
-    summary: `${periodLabel} · ${multiplier.toFixed(2)}× · ${pomTime}`,
+    summary: `${periodLabel} Â· ${multiplier.toFixed(2)}Ã— Â· ${pomTime}`,
   };
 }
 
@@ -537,7 +537,7 @@ export function createDemoDrivers(): DemoDriver[] {
 
 /**
  * Advances each demo driver smoothly along its verified road polyline using true delta-time,
- * corridor speed limits, time-of-day congestion, and realistic 2–6s PMV/roundabout dwell pauses.
+ * corridor speed limits, time-of-day congestion, and realistic 2â€“6s PMV/roundabout dwell pauses.
  */
 export function stepDemoDriversByDelta(
   prev: DemoDriver[],
@@ -559,7 +559,7 @@ export function stepDemoDriversByDelta(
     let lastStopZoneId = drv.lastStopZoneId;
     let stopCooldownSec = Math.max(0, drv.stopCooldownSec - safeDt);
 
-    // Trigger brief 2–6s crawl/dwell pause once per approach to a PMV stop or roundabout
+    // Trigger brief 2â€“6s crawl/dwell pause once per approach to a PMV stop or roundabout
     if (
       dwellRemainingSec <= 0 &&
       stopCooldownSec <= 0 &&
@@ -581,7 +581,7 @@ export function stepDemoDriversByDelta(
     let targetSpeedKmh: number;
     if (dwellRemainingSec > 0) {
       dwellRemainingSec = Math.max(0, dwellRemainingSec - safeDt);
-      // Either stopped briefly (0 km/h) or crawling (5–9 km/h) at the stop/roundabout
+      // Either stopped briefly (0 km/h) or crawling (5â€“9 km/h) at the stop/roundabout
       targetSpeedKmh = dwellRemainingSec > 1.2 ? 0 : 7;
     } else {
       const wave = 0.85 + 0.3 * Math.sin(nowMs / 8500 + drv.distanceMeters / 150);
@@ -657,10 +657,10 @@ export function toDriverRecord(drv: DemoDriver): DriverRecord {
     user_id: `user-${drv.id}`,
     name: `${drv.name} (${drv.suburb})`,
     phone: drv.phone,
-    masked_phone: drv.phone.replace(/(\d{4})\s+(\d{4})$/, '•••• $2'),
+    masked_phone: (drv.phone ?? '').replace(/(\d{4})\s+(\d{4})$/, 'â€¢â€¢â€¢â€¢ $2'),
     avatar_url: '',
     vehicle_plate: drv.plate,
-    vehicle_type: `${drv.vehicleModel} · ${drv.speed} km/h · ${drv.trafficZone}`,
+    vehicle_type: `${drv.vehicleModel} Â· ${drv.speed} km/h Â· ${drv.trafficZone}`,
     vehicle_class: 'standard_taxi',
     level: 'Gold',
     auto_accept: false,
@@ -708,7 +708,7 @@ export function createDemoActiveTrips(demoDrivers: DemoDriver[]): TripRecord[] {
       id: `demo-trip-0${i + 1}`,
       rider_id: `demo-rider-0${i + 1}`,
       rider_name: isFirst ? 'Mary K (DEMO)' : 'Joseph L (DEMO)',
-      rider_phone: isFirst ? '+675 7100 ••21' : '+675 7200 ••48',
+      rider_phone: isFirst ? '+675 7100 â€¢â€¢21' : '+675 7200 â€¢â€¢48',
       driver_id: drv.id,
       driver_name: drv.name,
       driver_phone: drv.phone,

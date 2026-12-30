@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+﻿import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   getRedirectResult,
@@ -242,7 +242,7 @@ export async function archiveReceiptToCloud(receipt: {
 }): Promise<boolean> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return false;
-  const safeTripId = receipt.tripId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'trip';
+  const safeTripId = (receipt?.tripId ?? '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'trip';
   const path = `users/${user.uid}/receipts/${safeTripId}`;
   const receiptRef = doc(db, 'users', user.uid, 'receipts', safeTripId);
   try {

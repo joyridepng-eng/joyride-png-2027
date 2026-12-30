@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
@@ -134,7 +134,7 @@ function clearCachedGuestSession(): void {
 }
 
 function buildGuestFallbackUser(guestId: string): UserRecord {
-  const suffix = guestId.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() || 'POM1';
+  const suffix = (guestId ?? '').replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() || 'POM1';
   return {
     id: guestId,
     name: `Guest ${suffix}`,
@@ -210,7 +210,7 @@ function buildCityPlaceSuggestions(
     .map((sp) => ({
       id: `saved-${sp.id}`,
       name: sp.name,
-      suburb: `${sp.label} · ${sp.suburb}`,
+      suburb: `${sp.label} Â· ${sp.suburb}`,
       address: `${sp.name}, ${sp.suburb}`,
       lat: sp.lat,
       lng: sp.lng,
@@ -1252,7 +1252,7 @@ export function RiderApp({
       const notif = payload.notification;
       if (notif?.title || notif?.body) {
         setStatusMessage(
-          notif.title && notif.body ? `${notif.title} — ${notif.body}` : notif.title || notif.body || ''
+          notif.title && notif.body ? `${notif.title} â€” ${notif.body}` : notif.title || notif.body || ''
         );
       }
     });
@@ -1351,10 +1351,10 @@ export function RiderApp({
           res.trip.status === 'accepted'
             ? `${res.trip.driver_name} auto-accepted! Show Start PIN ${res.trip.start_pin}.`
             : res.queued_for_dispatch
-            ? `Request submitted to dispatch! No drivers are available right now — the next available driver will be automatically allocated. Your 4-digit Start PIN is ${res.trip.start_pin}.`
+            ? `Request submitted to dispatch! No drivers are available right now â€” the next available driver will be automatically allocated. Your 4-digit Start PIN is ${res.trip.start_pin}.`
             : res.trip.service_mode === 'charter'
-            ? `Searching nearby ${getCabCategoryLabel(vehicleClass)} drivers for ${res.trip.charter_hours || 2}h Charter Cab — Start PIN ${res.trip.start_pin}.`
-            : `Searching nearby ${getCabCategoryLabel(vehicleClass)} drivers — your 4-digit Start PIN is ${res.trip.start_pin}.`
+            ? `Searching nearby ${getCabCategoryLabel(vehicleClass)} drivers for ${res.trip.charter_hours || 2}h Charter Cab â€” Start PIN ${res.trip.start_pin}.`
+            : `Searching nearby ${getCabCategoryLabel(vehicleClass)} drivers â€” your 4-digit Start PIN is ${res.trip.start_pin}.`
         );
       }
       void fetchRiderData();
@@ -1436,7 +1436,7 @@ export function RiderApp({
         token,
         body: { stars: ratingStars, comment: ratingComment },
       });
-      setStatusMessage(`Rated ${activeTrip.driver_name || 'driver'} ${ratingStars}/5★. Tenkyu!`);
+      setStatusMessage(`Rated ${activeTrip.driver_name || 'driver'} ${ratingStars}/5â˜…. Tenkyu!`);
       setRatingComment('');
       setActiveTrip(null);
       void fetchRiderData();
@@ -1603,7 +1603,7 @@ export function RiderApp({
     .join('');
 
   // =========================================================
-  // GUEST RIDER APP — INSTANT ACCESS, NO LOGIN REQUIRED
+  // GUEST RIDER APP â€” INSTANT ACCESS, NO LOGIN REQUIRED
   // =========================================================
   return (
     <div className="joyride-shell-card border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
@@ -1616,7 +1616,7 @@ export function RiderApp({
           <div className="min-w-0">
             <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{displayUser.name}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-              Port Moresby · Guest session
+              Port Moresby Â· Guest session
             </p>
           </div>
         </div>
@@ -1773,11 +1773,11 @@ export function RiderApp({
                       activeTrip.status === 'searching'
                         ? 'Searching Nearby Cabs'
                         : activeTrip.status === 'accepted'
-                        ? 'Driver Accepted · Moving to Pickup'
+                        ? 'Driver Accepted Â· Moving to Pickup'
                         : activeTrip.status === 'arrived'
                         ? 'Driver Arrived at Pickup'
                         : activeTrip.status === 'started'
-                        ? 'On Trip · Heading to Dropoff'
+                        ? 'On Trip Â· Heading to Dropoff'
                         : TRIP_STATUS_LABELS[activeTrip.status],
                     statusTone: (activeTrip.status === 'searching'
                       ? 'searching'
@@ -1789,7 +1789,7 @@ export function RiderApp({
                       ? 'started'
                       : 'completed') as 'searching' | 'accepted' | 'arrived' | 'started' | 'completed',
                     title: activeTrip.driver_name
-                      ? `${activeTrip.driver_name} · ${activeTrip.vehicle_plate || 'Cab'}`
+                      ? `${activeTrip.driver_name} Â· ${activeTrip.vehicle_plate || 'Cab'}`
                       : `Looking for ${getCabCategoryLabel(activeTrip.vehicle_class)}`,
                     subtitle:
                       activeTrip.status === 'started'
@@ -1797,9 +1797,9 @@ export function RiderApp({
                         : `Pickup: ${activeTrip.pickup_address}`,
                     telemetry:
                       activeTrip.status === 'accepted' && liveDistKm !== null && liveEtaMin !== null
-                        ? `${liveDistKm} km away · ~${liveEtaMin} min to pickup`
+                        ? `${liveDistKm} km away Â· ~${liveEtaMin} min to pickup`
                         : activeTrip.status === 'started' && liveDistKm !== null && liveEtaMin !== null
-                        ? `${liveDistKm} km left · ~${liveEtaMin} min to dropoff`
+                        ? `${liveDistKm} km left Â· ~${liveEtaMin} min to dropoff`
                         : activeTrip.status === 'arrived'
                         ? 'Your cab is waiting outside'
                         : null,
@@ -1838,7 +1838,7 @@ export function RiderApp({
                           lng: gpsCoords.lng,
                           accuracy: gpsCoords.accuracy,
                           label: gpsCoords.inPortMoresby
-                            ? `Live GPS · Near ${gpsCoords.nearestName}`
+                            ? `Live GPS Â· Near ${gpsCoords.nearestName}`
                             : `Live GPS (${gpsCoords.lat.toFixed(4)}, ${gpsCoords.lng.toFixed(4)})`,
                         }
                       : null
@@ -1862,7 +1862,7 @@ export function RiderApp({
                   isSearching={activeTrip?.status === 'searching'}
                   searchLabel={
                     activeTrip?.status === 'searching'
-                      ? `Scanning for nearby ${getCabCategoryLabel(activeTrip.vehicle_class)} cabs…`
+                      ? `Scanning for nearby ${getCabCategoryLabel(activeTrip.vehicle_class)} cabsâ€¦`
                       : undefined
                   }
                   heightClass={compact ? 'h-56' : 'h-60 sm:h-72 lg:h-[480px]'}
@@ -1877,18 +1877,18 @@ export function RiderApp({
                   return (
                     <span className="tabular-nums">
                       {`${availableCount} available ${availableCount === 1 ? 'cab' : 'cabs'}`}
-                      {busyCount > 0 ? ` · ${busyCount} busy` : ' in Port Moresby'}
+                      {busyCount > 0 ? ` Â· ${busyCount} busy` : ' in Port Moresby'}
                     </span>
                   );
                 })()}
-                <span className="text-slate-300 dark:text-slate-700">·</span>
+                <span className="text-slate-300 dark:text-slate-700">Â·</span>
                 {gpsState === 'locating' && (
-                  <span className="text-sky-700 dark:text-sky-400 font-medium">Detecting GPS location…</span>
+                  <span className="text-sky-700 dark:text-sky-400 font-medium">Detecting GPS locationâ€¦</span>
                 )}
                 {gpsState === 'ready' && gpsCoords && (
                   <span className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-400 font-medium">
                     <LocateFixed className="w-3 h-3 shrink-0" />
-                    GPS active · Near {gpsCoords.nearestName}
+                    GPS active Â· Near {gpsCoords.nearestName}
                     {pickupSource !== 'gps' && !activeTrip && (
                       <button
                         type="button"
@@ -1903,7 +1903,7 @@ export function RiderApp({
                 {gpsState === 'outside' && gpsCoords && (
                   <span className="inline-flex flex-wrap items-center gap-1.5 text-slate-600 dark:text-slate-300">
                     <LocateFixed className="w-3 h-3 text-sky-600 shrink-0" />
-                    <span>GPS outside PNG — type Port Moresby pickup</span>
+                    <span>GPS outside PNG â€” type Port Moresby pickup</span>
                     {!showWorldGpsOnMap ? (
                       <button
                         type="button"
@@ -1936,7 +1936,7 @@ export function RiderApp({
                 )}
                 {(gpsState === 'denied' || gpsState === 'unavailable') && (
                   <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
-                    <span>Location blocked — type pickup name or tap map</span>
+                    <span>Location blocked â€” type pickup name or tap map</span>
                     <button
                       type="button"
                       onClick={() => detectCurrentLocation(true)}
@@ -1979,7 +1979,7 @@ export function RiderApp({
                 </div>
               ) : (
                 <span className="truncate">
-                  {`${activeTrip.pickup_address.split(',')[0]} → ${activeTrip.dropoff_address.split(',')[0]}`}
+                  {`${activeTrip.pickup_address.split(',')[0]} â†’ ${activeTrip.dropoff_address.split(',')[0]}`}
                 </span>
               )}
             </div>
@@ -2005,11 +2005,11 @@ export function RiderApp({
                       )}
                       {TRIP_STATUS_LABELS[activeTrip.status]}
                       {activeTrip.service_mode === 'charter'
-                        ? ` · Charter (${activeTrip.charter_hours || 2}h)`
+                        ? ` Â· Charter (${activeTrip.charter_hours || 2}h)`
                         : ''}
                     </span>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
-                      {activeTrip.pickup_address} → {activeTrip.dropoff_address}
+                      {activeTrip.pickup_address} â†’ {activeTrip.dropoff_address}
                     </p>
                     {activeTrip.charter_stops && (
                       <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2028,7 +2028,7 @@ export function RiderApp({
                     )}
                     {activeTrip.split_count > 1 && (
                       <p className="text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">
-                        {formatPGK((activeTrip.fare + (activeTrip.tip_amount || 0)) / activeTrip.split_count)} × {activeTrip.split_count}
+                        {formatPGK((activeTrip.fare + (activeTrip.tip_amount || 0)) / activeTrip.split_count)} Ã— {activeTrip.split_count}
                       </p>
                     )}
                   </div>
@@ -2064,7 +2064,7 @@ export function RiderApp({
                         >
                           {waitingForNextDriver
                             ? 'Request queued with dispatch'
-                            : `Finding your ${getCabCategoryLabel(activeTrip.vehicle_class)}…`}
+                            : `Finding your ${getCabCategoryLabel(activeTrip.vehicle_class)}â€¦`}
                         </p>
                         <p
                           className={`text-[11px] leading-snug ${
@@ -2074,7 +2074,7 @@ export function RiderApp({
                           }`}
                         >
                           {waitingForNextDriver
-                            ? 'Submitted to administration — as soon as the next driver becomes available, they will be automatically allocated to your trip.'
+                            ? 'Submitted to administration â€” as soon as the next driver becomes available, they will be automatically allocated to your trip.'
                             : 'Broadcasting live pickup radar to verified nearby drivers in Port Moresby.'}
                         </p>
                       </div>
@@ -2124,18 +2124,18 @@ export function RiderApp({
                         <p className="text-xs font-bold text-sky-950 dark:text-sky-200 inline-flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse shrink-0" />
                           {activeTrip.status === 'accepted'
-                            ? 'Driver Accepted · Moving Toward Your Pickup'
+                            ? 'Driver Accepted Â· Moving Toward Your Pickup'
                             : activeTrip.status === 'arrived'
                             ? 'Driver Has Arrived at Your Pickup Location'
-                            : 'Trip Commenced · Moving Toward Dropoff'}
+                            : 'Trip Commenced Â· Moving Toward Dropoff'}
                         </p>
                         <p className="text-[11px] text-sky-800 dark:text-sky-300 font-mono tabular-nums">
                           {activeTrip.status === 'arrived'
                             ? 'Meet your cab at the pickup point and share your 4-digit PIN.'
                             : computedKm !== null && computedEta !== null
-                            ? `${computedKm} km away · ~${computedEta} min ETA${
+                            ? `${computedKm} km away Â· ~${computedEta} min ETA${
                                 activeTrip.driver_updated_at
-                                  ? ` · Updated ${new Date(activeTrip.driver_updated_at).toLocaleTimeString([], {
+                                  ? ` Â· Updated ${new Date(activeTrip.driver_updated_at).toLocaleTimeString([], {
                                       hour: '2-digit',
                                       minute: '2-digit',
                                       second: '2-digit',
@@ -2188,10 +2188,10 @@ export function RiderApp({
                           )}
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                          {activeTrip.vehicle_plate} · {activeTrip.vehicle_type}
+                          {activeTrip.vehicle_plate} Â· {activeTrip.vehicle_type}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          ★ {activeTrip.driver_rating?.toFixed(2)} · {activeTrip.driver_phone}
+                          â˜… {activeTrip.driver_rating?.toFixed(2)} Â· {activeTrip.driver_phone}
                         </p>
                       </div>
                     </div>
@@ -2228,7 +2228,7 @@ export function RiderApp({
                       className="flex-1 min-h-[44px] py-2.5 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl inline-flex items-center justify-center gap-1.5"
                     >
                       <Share2 className="w-3.5 h-3.5 text-emerald-600" />
-                      {shareCopied ? `Copied (${activeTrip.share_code})` : `${t(lang, 'shareTrip')} · ${activeTrip.share_code}`}
+                      {shareCopied ? `Copied (${activeTrip.share_code})` : `${t(lang, 'shareTrip')} Â· ${activeTrip.share_code}`}
                     </button>
                     {['searching', 'accepted', 'arrived'].includes(activeTrip.status) && (
                       <button
@@ -2245,7 +2245,7 @@ export function RiderApp({
 
                 {sosSent && (
                   <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-xs text-red-700 dark:text-red-300 font-medium">
-                    SOS Active — Admin Dispatch &amp; emergency contact have your live Port Moresby GPS.
+                    SOS Active â€” Admin Dispatch &amp; emergency contact have your live Port Moresby GPS.
                   </div>
                 )}
 
@@ -2301,8 +2301,8 @@ export function RiderApp({
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
-                      Distance {(activeTrip.actual_distance_km ?? 0).toFixed(2)} km ·{' '}
-                      {activeTrip.actual_duration_min ?? 0} min elapsed · Est. route total {formatPGK(activeTrip.fare)}
+                      Distance {(activeTrip.actual_distance_km ?? 0).toFixed(2)} km Â·{' '}
+                      {activeTrip.actual_duration_min ?? 0} min elapsed Â· Est. route total {formatPGK(activeTrip.fare)}
                     </p>
                   </div>
                 )}
@@ -2313,10 +2313,10 @@ export function RiderApp({
                     <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
-                          Drop-off Receipt Ready {activeTrip.receipt_number ? `· ${activeTrip.receipt_number}` : ''}
+                          Drop-off Receipt Ready {activeTrip.receipt_number ? `Â· ${activeTrip.receipt_number}` : ''}
                         </p>
                         <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
-                          Automatically generated at drop-off ({activeTrip.distance_km} km · {activeTrip.duration_min} min)
+                          Automatically generated at drop-off ({activeTrip.distance_km} km Â· {activeTrip.duration_min} min)
                         </p>
                       </div>
                       <button
@@ -2471,7 +2471,7 @@ export function RiderApp({
                       disabled={busy}
                       className="w-full min-h-[44px] py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl"
                     >
-                      Submit {ratingStars}★ Rating
+                      Submit {ratingStars}â˜… Rating
                     </button>
                   </div>
                 )}
@@ -2623,7 +2623,7 @@ export function RiderApp({
                                 className="min-h-[30px] px-2 rounded-lg inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-60"
                               >
                                 <LocateFixed className={`w-3.5 h-3.5 ${gpsState === 'locating' ? 'animate-spin' : ''}`} />
-                                {gpsState === 'locating' ? 'Locating…' : t(lang, 'useMyLocation')}
+                                {gpsState === 'locating' ? 'Locatingâ€¦' : t(lang, 'useMyLocation')}
                               </button>
                             </div>
                             <div className="relative">
@@ -2699,7 +2699,7 @@ export function RiderApp({
                                     <span>Port Moresby City Limits</span>
                                     <span>
                                       {pickupResolving
-                                        ? 'Searching…'
+                                        ? 'Searchingâ€¦'
                                         : `${pickupSuggestions.length} ${pickupSuggestions.length === 1 ? 'location' : 'locations'}`}
                                     </span>
                                   </div>
@@ -2707,7 +2707,7 @@ export function RiderApp({
                                     {pickupSuggestions.length === 0 ? (
                                       <p className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                                         {pickupResolving
-                                          ? 'Finding matching Port Moresby locations…'
+                                          ? 'Finding matching Port Moresby locationsâ€¦'
                                           : 'No matching location found within Port Moresby city limits. Try another street, suburb, or tap the map.'}
                                       </p>
                                     ) : (
@@ -2750,7 +2750,7 @@ export function RiderApp({
                               <MapPin className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                               <span className="truncate">
                                 {pickupResolving
-                                  ? 'Resolving nearest Port Moresby street address…'
+                                  ? 'Resolving nearest Port Moresby street addressâ€¦'
                                   : pickup.address}
                               </span>
                             </p>
@@ -2833,7 +2833,7 @@ export function RiderApp({
                                     <span>Available Drop-off Locations (NCD)</span>
                                     <span>
                                       {dropoffResolving
-                                        ? 'Searching…'
+                                        ? 'Searchingâ€¦'
                                         : `${dropoffSuggestions.length} ${dropoffSuggestions.length === 1 ? 'location' : 'locations'}`}
                                     </span>
                                   </div>
@@ -2841,7 +2841,7 @@ export function RiderApp({
                                     {dropoffSuggestions.length === 0 ? (
                                       <p className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                                         {dropoffResolving
-                                          ? 'Finding Port Moresby destinations…'
+                                          ? 'Finding Port Moresby destinationsâ€¦'
                                           : 'No destination found within Port Moresby city limits. Rides operate inside NCD only.'}
                                       </p>
                                     ) : (
@@ -2884,7 +2884,7 @@ export function RiderApp({
                               <MapPin className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               <span className="truncate">
                                 {dropoffResolving
-                                  ? 'Searching verified Port Moresby locations…'
+                                  ? 'Searching verified Port Moresby locationsâ€¦'
                                   : dropoff
                                   ? dropoff.address
                                   : 'Search a real address or tap the map to drop the green pin'}
@@ -2964,10 +2964,10 @@ export function RiderApp({
                             const rideMin = opt.estimate?.duration_min ?? 10;
                             const isSelected = vehicleClass === opt.vehicle_class;
                             const availabilityCopy = noDriversOnline
-                              ? `Auto-assign next driver · ${rideMin} min ride`
+                              ? `Auto-assign next driver Â· ${rideMin} min ride`
                               : minPickupEta !== null
-                              ? `Arrives ~${minPickupEta} min · ${rideMin} min ride`
-                              : `Auto-assign · ${rideMin} min ride`;
+                              ? `Arrives ~${minPickupEta} min Â· ${rideMin} min ride`
+                              : `Auto-assign Â· ${rideMin} min ride`;
 
                             return (
                               <button
@@ -2985,14 +2985,14 @@ export function RiderApp({
                                     {opt.label}
                                   </span>
                                   <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
-                                    {opt.estimate ? formatPGK(opt.estimate.fare) : '—'}
+                                    {opt.estimate ? formatPGK(opt.estimate.fare) : 'â€”'}
                                   </span>
                                 </div>
                                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
                                   {opt.models || DEFAULT_CAB_CATEGORIES[opt.vehicle_class]?.models}
                                 </p>
                                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-                                  {opt.seats} seats · {availabilityCopy}
+                                  {opt.seats} seats Â· {availabilityCopy}
                                 </p>
                               </button>
                             );
@@ -3113,7 +3113,7 @@ export function RiderApp({
                       {bookingMode !== 'later' && noDriversOnline && (
                         <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2">
                           <span>
-                            No drivers are available right now — you can still submit your request and dispatch will automatically allocate the next available driver.
+                            No drivers are available right now â€” you can still submit your request and dispatch will automatically allocate the next available driver.
                           </span>
                           <button
                             type="button"
@@ -3128,7 +3128,7 @@ export function RiderApp({
                       {/* Optional Referral Code (K 5.00 credit) */}
                       <div className="space-y-1.5">
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Referral code <span className="text-slate-400 font-normal">(Optional · K 5.00 credit)</span>
+                          Referral code <span className="text-slate-400 font-normal">(Optional Â· K 5.00 credit)</span>
                         </label>
                         <div className="flex items-center gap-2">
                           <div className="relative flex-1">
@@ -3173,14 +3173,14 @@ export function RiderApp({
                           <div className="min-w-0">
                             <p className="text-xs font-semibold text-white truncate">
                               {bookingMode === 'charter'
-                                ? `${charterHours}h Charter · ${estimate.distance_km} km · ${estimate.zone_name}`
-                                : `${estimate.distance_km} km · ~${estimate.duration_min} min · ${estimate.zone_name}`}
+                                ? `${charterHours}h Charter Â· ${estimate.distance_km} km Â· ${estimate.zone_name}`
+                                : `${estimate.distance_km} km Â· ~${estimate.duration_min} min Â· ${estimate.zone_name}`}
                             </p>
                             <p className="text-[11px] text-slate-300 mt-0.5">
-                              {estimate.per_km_rate ? `${estimate.distance_km.toFixed(2)} km × ${formatPGK(estimate.per_km_rate)}/km · ` : ''}
+                              {estimate.per_km_rate ? `${estimate.distance_km.toFixed(2)} km Ã— ${formatPGK(estimate.per_km_rate)}/km Â· ` : ''}
                               Incl. 10% GST ({formatPGK(estimate.gst_amount)})
-                              {estimate.surge_multiplier > 1 ? ` · Surge ${estimate.surge_multiplier}x` : ''}
-                              {splitCount > 1 ? ` · ${formatPGK(estimate.fare / splitCount)} / person` : ''}
+                              {estimate.surge_multiplier > 1 ? ` Â· Surge ${estimate.surge_multiplier}x` : ''}
+                              {splitCount > 1 ? ` Â· ${formatPGK(estimate.fare / splitCount)} / person` : ''}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
@@ -3207,14 +3207,14 @@ export function RiderApp({
                           : bookingMode === 'later'
                           ? `${t(lang, 'scheduleRide')} (${estimate ? formatPGK(estimate.fare) : ''})`
                           : insufficientWalletSelected
-                          ? 'Insufficient Wallet Balance — Top Up or Switch'
+                          ? 'Insufficient Wallet Balance â€” Top Up or Switch'
                           : bookingMode === 'charter'
                           ? noDriversOnline
-                            ? `${t(lang, 'charterRide')} (${charterHours}h · Auto-assign) · ${estimate ? formatPGK(estimate.fare) : ''}`
-                            : `${t(lang, 'charterRide')} (${charterHours}h) · ${estimate ? formatPGK(estimate.fare) : ''}`
+                            ? `${t(lang, 'charterRide')} (${charterHours}h Â· Auto-assign) Â· ${estimate ? formatPGK(estimate.fare) : ''}`
+                            : `${t(lang, 'charterRide')} (${charterHours}h) Â· ${estimate ? formatPGK(estimate.fare) : ''}`
                           : noDriversOnline
-                          ? `Request Ride (Auto-assign) · ${estimate ? formatPGK(estimate.fare) : ''}`
-                          : `${t(lang, 'requestRide')} · ${estimate ? formatPGK(estimate.fare) : ''}`}
+                          ? `Request Ride (Auto-assign) Â· ${estimate ? formatPGK(estimate.fare) : ''}`
+                          : `${t(lang, 'requestRide')} Â· ${estimate ? formatPGK(estimate.fare) : ''}`}
                       </button>
                     </div>
                   </div>
@@ -3241,10 +3241,10 @@ export function RiderApp({
             <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/30 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                  Invite friends · Earn K 5.00 each
+                  Invite friends Â· Earn K 5.00 each
                 </p>
                 <p className="text-sm text-emerald-800 dark:text-emerald-400 font-mono font-bold mt-0.5">
-                  {displayUser.referral_code || '—'}
+                  {displayUser.referral_code || 'â€”'}
                 </p>
               </div>
               <button
@@ -3348,10 +3348,10 @@ export function RiderApp({
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900 dark:text-white truncate">
-                        {s.pickup_address} → {s.dropoff_address}
+                        {s.pickup_address} â†’ {s.dropoff_address}
                       </p>
                       <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 tabular-nums">
-                        {new Date(s.scheduled_for).toLocaleString()} · {getCabCategoryLabel(s.vehicle_class)} · Est{' '}
+                        {new Date(s.scheduled_for).toLocaleString()} Â· {getCabCategoryLabel(s.vehicle_class)} Â· Est{' '}
                         {formatPGK(s.estimated_fare)}
                       </p>
                     </div>
@@ -3385,7 +3385,7 @@ export function RiderApp({
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-semibold text-slate-900 dark:text-white">
-                        {tr.pickup_address.split(',')[0]} → {tr.dropoff_address.split(',')[0]}
+                        {tr.pickup_address.split(',')[0]} â†’ {tr.dropoff_address.split(',')[0]}
                       </span>
                       <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
                         {formatPGK(tr.fare + (tr.tip_amount || 0))}
@@ -3393,8 +3393,8 @@ export function RiderApp({
                     </div>
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span>
-                        {TRIP_STATUS_LABELS[tr.status]} · {tr.driver_name || 'Unassigned'} · {tr.distance_km} km
-                        {(tr.tip_amount || 0) > 0 ? ` · incl. ${formatPGK(tr.tip_amount || 0)} tip` : ''}
+                        {TRIP_STATUS_LABELS[tr.status]} Â· {tr.driver_name || 'Unassigned'} Â· {tr.distance_km} km
+                        {(tr.tip_amount || 0) > 0 ? ` Â· incl. ${formatPGK(tr.tip_amount || 0)} tip` : ''}
                       </span>
                       <div className="flex items-center gap-3 shrink-0">
                         <button
@@ -3468,7 +3468,7 @@ export function RiderApp({
                 <div key={tk.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-slate-900 dark:text-white">{tk.subject}</span>
-                    <span className="text-xs font-semibold capitalize text-emerald-600">{tk.status.replace('_', ' ')}</span>
+                    <span className="text-xs font-semibold capitalize text-emerald-600">{(tk.status ?? '').replace('_', ' ')}</span>
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{tk.details}</p>
                   {tk.replies.length > 0 && (
