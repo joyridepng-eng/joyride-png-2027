@@ -69,7 +69,7 @@
 - The Rider and Driver projects can share this repository, but must each build with their own role. Verify the configured API rewrite target and production domains before launch.
 
 ## 9. Android CI Builds
-- `.github/workflows/android-builds.yml` builds Rider and Driver variants on GitHub Actions (Java 21, cached Gradle, `npm ci`, Vite role build, and `npx cap sync android`). It publishes debug/release APKs and release AABs as workflow artifacts; it does not require local Gradle or USB/ADB.
+- `.github/workflows/android-builds.yml` builds Rider and Driver variants on GitHub Actions (Node 24, Java 21, cached Gradle, `npm ci`, Vite role build, and `npx cap sync android`). It publishes debug/release APKs and release AABs as workflow artifacts; it does not require local Gradle or USB/ADB.
 - Add these repository Actions secrets to sign release artifacts:
   - `KEYSTORE_BASE64`: base64-encoded Android upload/release keystore file.
   - `STORE_PASSWORD`: keystore password.
