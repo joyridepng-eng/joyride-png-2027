@@ -12,6 +12,9 @@ def hasReleaseSigning = releaseSigningEnv.every { System.getenv(it)?.trim() }
 android {
     namespace = "com.joyridepng.rider"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        resValues true
+    }
     if (hasReleaseSigning) {
         signingConfigs {
             release {
