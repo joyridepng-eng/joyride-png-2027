@@ -50,6 +50,10 @@ function resolvePortal(): PortalRole {
   const queryPortal = params.get('portal')?.toLowerCase();
   const firstSegment = window.location.pathname.toLowerCase().replace(/^\/+|\/+$/g, '').split('/')[0];
   const candidate = queryPortal || firstSegment;
+  if (!candidate) {
+    const appRole = import.meta.env.VITE_APP_ROLE;
+    return appRole === 'rider' || appRole === 'driver' ? appRole : 'admin';
+  }
   if (candidate === 'rider') return 'rider';
   if (candidate === 'driver') return 'driver';
   return 'admin';

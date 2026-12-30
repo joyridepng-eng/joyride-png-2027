@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import 'dotenv/config';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -3229,6 +3230,98 @@ export async function createJoyRideServer(options?: {
     });
   });
 
+  const telemetryPointSchema = z.object({
+    role: z.enum(['rider', 'driver']).optional(),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    heading: z.number().nullable().optional(),
+    speed: z.number().nullable().optional(),
+    accuracy: z.number().nullable().optional(),
+    status: z.enum(['offline', 'online', 'en_route', 'on_trip']).optional(),
+    recordedAt: z.string().datetime(),
+  });
+
+  const telemetryBatchSchema = z.object({
+    points: z.array(telemetryPointSchema).min(1).max(250),
+  });
+
+  // Batched offline/foreground telemetry sync for both Rider & Driver Capacitor apps
+  app.post('/api/telemetry/batch', locationRateLimiter, requireAuth(['rider', 'driver']), (req: AuthedRequest, res) => {
+    const parsed = telemetryBatchSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid telemetry batch payload.' });
+    }
+
+    const sessionRole = req.session?.role;
+    const orderedPoints = [...parsed.data.points].sort(
+      (a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt)
+    );
+
+    if (sessionRole === 'driver') {
+      const driver = db.drivers.find((d) => d.id === req.session?.driverId);
+      if (!driver) return res.status(404).json({ error: 'Driver profile not found.' });
+
+      let acceptedCount = 0;
+      const rejected: Array<{ recordedAt: string; code: string; error: string }> = [];
+
+      for (const pt of orderedPoints) {
+        const nowMs = Date.parse(pt.recordedAt) || Date.now();
+        const validation = validateDriverGpsUpdate(
+          { lat: pt.lat, lng: pt.lng, accuracy_m: pt.accuracy ?? undefined },
+          driver,
+          nowMs
+        );
+        if (validation.ok === false) {
+          if (validation.code === 'fake_gps_jump' || validation.code === 'impossible_speed') {
+            createFraudAlert({
+              type: 'fake_gps',
+              severity: 'high',
+              driver_id: driver.id,
+              summary: `Blocked ${validation.code} in telemetry batch by ${driver.name}: ${validation.error}`,
+            });
+          }
+          rejected.push({ recordedAt: pt.recordedAt, code: validation.code || 'invalid_gps', error: validation.error });
+          continue;
+        }
+
+        const prevLat = driver.lat;
+        const prevLng = driver.lng;
+        driver.lat = validation.lat;
+        driver.lng = validation.lng;
+        driver.last_loc_ts = Math.max(driver.last_loc_ts || 0, nowMs);
+        staleNotifiedDrivers.delete(driver.id);
+        acceptedCount += 1;
+
+        const activeTrip = getActiveDriverTrip(driver.id);
+        if (activeTrip) {
+          syncTripDriverTelemetry(activeTrip, driver, prevLat, prevLng);
+        }
+        if (activeTrip && activeTrip.status === 'started') {
+          const meterPrevLat = activeTrip.meter_last_lat ?? activeTrip.pickup_lat;
+          const meterPrevLng = activeTrip.meter_last_lng ?? activeTrip.pickup_lng;
+          const segmentKm = haversineKm(meterPrevLat, meterPrevLng, driver.lat, driver.lng);
+          if (segmentKm >= 0.01 && segmentKm <= 25) {
+            activeTrip.actual_distance_km = round2((activeTrip.actual_distance_km || 0) + segmentKm * 1.12);
+            activeTrip.meter_last_lat = driver.lat;
+            activeTrip.meter_last_lng = driver.lng;
+          }
+        }
+      }
+
+      if (acceptedCount > 0) {
+        cache.delPrefix('nearby:');
+        saveDatabase(db);
+      }
+
+      return res.status(202).json({ acceptedCount, rejected });
+    }
+
+    return res.status(202).json({
+      acceptedCount: orderedPoints.length,
+      role: 'rider',
+      radarExposed: false,
+    });
+  });
   app.post('/api/drivers/payout', requireAuth(['driver']), async (req: AuthedRequest, res) => {
     const idemKey = getIdempotencyKey(req, `payout:${req.session?.driverId}`);
     const existing = lookupIdempotency(idemKey);

@@ -7,13 +7,21 @@ build/
 .vercel/
 
 # Environment variables & secrets (keep templates only)
-.env
-.env.*
+.env*
 !.env.example
 *.pem
 *.key
+*.jks
+*.keystore
 service-account*.json
 credentials.json
+
+# Android build outputs and local SDK configuration
+android/.gradle/
+android/**/build/
+android/local.properties
+*.apk
+*.aab
 
 # Test outputs & Playwright artifacts
 test-results/

@@ -1,0 +1,110 @@
+name: Android Builds
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android (${{ matrix.role }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        role:
+          - rider
+          - driver
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build role-specific web assets
+        run: npm run build
+        env:
+          VITE_APP_ROLE: ${{ matrix.role }}
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+        env:
+          VITE_APP_ROLE: ${{ matrix.role }}
+
+      - name: Configure Android release signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          values=("$KEYSTORE_BASE64" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD")
+          configured=0
+          missing=0
+          for value in "${values[@]}"; do
+            if [[ -n "$value" ]]; then
+              configured=$((configured + 1))
+            else
+              missing=$((missing + 1))
+            fi
+          done
+
+          if [[ "$configured" -eq 0 ]]; then
+            echo "No Android signing secrets configured; release artifacts will be unsigned."
+          elif [[ "$missing" -gt 0 ]]; then
+            echo "::error::Configure all four Android signing secrets together."
+            exit 1
+          else
+            keystore="$RUNNER_TEMP/joyride-release.jks"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            echo "KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK and AAB artifacts
+        working-directory: android
+        run: |
+          bash ./gradlew \
+            ":app:assemble${{ matrix.role }}Debug" \
+            ":app:assemble${{ matrix.role }}Release" \
+            ":app:bundle${{ matrix.role }}Release"
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: joyride-${{ matrix.role }}-android
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/${{ matrix.role }}/debug/*.apk
+            android/app/build/outputs/apk/${{ matrix.role }}/release/*.apk
+            android/app/build/outputs/bundle/${{ matrix.role }}Release/*.aab

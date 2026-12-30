@@ -62,3 +62,19 @@
 - `npm run test:db`
 - `npm run db:backup -- --verify`
 - `npm run db:restore -- --dry-run`
+
+## 8. Vercel Web Builds
+- Set `VITE_APP_ROLE=rider` on the `joyride-png-rider` Vercel project and `VITE_APP_ROLE=driver` on `joyride-png-driver`. These are public build-time selectors, not secrets.
+- Optional public map configuration: `VITE_MAPBOX_ACCESS_TOKEN`, `VITE_MAP_TILE_URL`, and `VITE_MAP_LABELS_URL`. Any `VITE_*` value is embedded in the browser bundle and must never contain a private credential.
+- The Rider and Driver projects can share this repository, but must each build with their own role. Verify the configured API rewrite target and production domains before launch.
+
+## 9. Android CI Builds
+- `.github/workflows/android-builds.yml` builds Rider and Driver variants on GitHub Actions (Java 21, cached Gradle, `npm ci`, Vite role build, and `npx cap sync android`). It publishes debug/release APKs and release AABs as workflow artifacts; it does not require local Gradle or USB/ADB.
+- Add these repository Actions secrets to sign release artifacts:
+  - `KEYSTORE_BASE64`: base64-encoded Android upload/release keystore file.
+  - `STORE_PASSWORD`: keystore password.
+  - `KEY_ALIAS`: signing key alias.
+  - `KEY_PASSWORD`: signing key password.
+- Add all four secrets together. When none are configured, CI still builds APK/AAB outputs but they are unsigned and are not Play Store upload-ready. Partial configuration fails the signing setup step.
+- Keep the `.jks`/`.keystore` file out of Git. To create `KEYSTORE_BASE64` on Windows, encode the local keystore and paste the result directly into the repository's Actions secret UI; do not save the encoded value in the repository.
+- To use Ionic Appflow later, first create/register the app in Appflow, connect the GitHub repository, select the Android build configuration, and configure signing credentials in Appflow's secure settings. No Appflow registration is required for these GitHub Actions builds.
