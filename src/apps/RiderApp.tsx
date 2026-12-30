@@ -728,104 +728,120 @@ export function RiderApp({
 
   const applyBrowserPosition = useCallback(
     (pos: GeolocationPosition, explicitSnap: boolean) => {
-      const lat = Math.round(pos.coords.latitude * 100000) / 100000;
-      const lng = Math.round(pos.coords.longitude * 100000) / 100000;
-      const accuracy = Math.round(pos.coords.accuracy || 0);
-      const inPom = isWithinPortMoresbyServiceArea(lat, lng);
-      const nearest = findNearestPortMoresbyPlace(lat, lng);
+      try {
+        const rawLat = pos?.coords?.latitude;
+        const rawLng = pos?.coords?.longitude;
+        if (typeof rawLat !== 'number' || typeof rawLng !== 'number' || !Number.isFinite(rawLat) || !Number.isFinite(rawLng)) {
+          return;
+        }
+        const lat = Math.round(rawLat * 100000) / 100000;
+        const lng = Math.round(rawLng * 100000) / 100000;
+        const accuracy = Math.round(Number(pos?.coords?.accuracy) || 0);
+        const inPom = isWithinPortMoresbyServiceArea(lat, lng);
+        const nearest = findNearestPortMoresbyPlace(lat, lng);
+        const nearestName = nearest?.place?.name ?? 'Port Moresby';
+        const nearestSuburb = nearest?.place?.suburb ?? 'NCD';
+        const distKm = typeof nearest?.distKm === 'number' ? nearest.distKm : 0;
 
-      // Always keep live GPS location dot updated separately from the pickup pin
-      setGpsCoords({
-        lat,
-        lng,
-        accuracy,
-        inPortMoresby: inPom,
-        nearestName: nearest.place.name,
-        nearestSuburb: nearest.place.suburb,
-        distKm: nearest.distKm,
-        address: `${nearest.place.name}, ${nearest.place.suburb}, Port Moresby, Papua New Guinea`,
-      });
+        // Always keep live GPS location dot updated separately from the pickup pin
+        setGpsCoords({
+          lat,
+          lng,
+          accuracy,
+          inPortMoresby: inPom,
+          nearestName,
+          nearestSuburb,
+          distKm,
+          address: `${nearestName}, ${nearestSuburb}, Port Moresby, Papua New Guinea`,
+        });
 
-      if (inPom) {
-        setGpsState('ready');
-        setShowWorldGpsOnMap(false);
-        // Never overwrite a manually selected, typed, or pinned pickup address unless user explicitly clicks "My Location"
-        const shouldSnapPickup =
-          explicitSnap || (!manualPickupChosenRef.current && pickupSourceRef.current === 'default');
-        if (shouldSnapPickup) {
-          manualPickupChosenRef.current = false;
-          pickupSearchSeqRef.current += 1;
-          reverseGeocodeSeqRef.current.pickup += 1;
-          const snapSeq = reverseGeocodeSeqRef.current.pickup;
-          setPickupSource('gps');
-          setSelectedPickup(null);
-          setTypedPickupMatch(null);
-          setPickupText(`Near ${nearest.place.name}, ${nearest.place.suburb}`);
-          void apiRequest<{
-            name: string;
-            suburb: string;
-            address: string;
-            label: string;
-          }>(`/api/places/reverse?lat=${lat}&lng=${lng}`)
-            .then((rev) => {
-              setGpsCoords((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      nearestName: rev.name || prev.nearestName,
-                      nearestSuburb: rev.suburb || prev.nearestSuburb,
-                      address: rev.address || prev.address,
-                    }
-                  : prev
-              );
-              if (
-                reverseGeocodeSeqRef.current.pickup === snapSeq &&
-                pickupSourceRef.current === 'gps' &&
-                !manualPickupChosenRef.current &&
-                rev.label
-              ) {
-                setPickupText(rev.label);
+        if (inPom) {
+          setGpsState('ready');
+          setShowWorldGpsOnMap(false);
+          // Never overwrite a manually selected, typed, or pinned pickup address unless user explicitly clicks "My Location"
+          const shouldSnapPickup =
+            explicitSnap || (!manualPickupChosenRef.current && pickupSourceRef.current === 'default');
+          if (shouldSnapPickup) {
+            manualPickupChosenRef.current = false;
+            pickupSearchSeqRef.current += 1;
+            reverseGeocodeSeqRef.current.pickup += 1;
+            const snapSeq = reverseGeocodeSeqRef.current.pickup;
+            setPickupSource('gps');
+            setSelectedPickup(null);
+            setTypedPickupMatch(null);
+            setPickupText(`Near ${nearestName}, ${nearestSuburb}`);
+            void apiRequest<{
+              name?: string;
+              suburb?: string;
+              address?: string;
+              label?: string;
+            }>(`/api/places/reverse?lat=${lat}&lng=${lng}`)
+              .then((rev) => {
+                if (!rev) return;
+                setGpsCoords((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        nearestName: rev.name || prev.nearestName,
+                        nearestSuburb: rev.suburb || prev.nearestSuburb,
+                        address: rev.address || prev.address,
+                      }
+                    : prev
+                );
+                if (
+                  reverseGeocodeSeqRef.current.pickup === snapSeq &&
+                  pickupSourceRef.current === 'gps' &&
+                  !manualPickupChosenRef.current &&
+                  rev.label
+                ) {
+                  setPickupText(rev.label);
+                }
+              })
+              .catch(() => {});
+            setSelectedDropoff((prevDrop) => {
+              if (!prevDrop || typeof prevDrop.lat !== 'number' || typeof prevDrop.lng !== 'number') {
+                return prevDrop ?? null;
               }
-            })
-            .catch(() => {});
-          setSelectedDropoff((prevDrop) => {
-            if (!prevDrop) return null;
-            if (haversineKmClient(lat, lng, prevDrop.lat, prevDrop.lng) < 0.08) {
-              setDropoffText('');
-              return null;
-            }
-            return prevDrop;
-          });
+              if (haversineKmClient(lat, lng, prevDrop.lat, prevDrop.lng) < 0.08) {
+                setDropoffText('');
+                return null;
+              }
+              return prevDrop;
+            });
+          } else {
+            // Keep live GPS dot tooltip accurate in background without touching pickup pin or input text
+            void apiRequest<{
+              name?: string;
+              suburb?: string;
+              address?: string;
+            }>(`/api/places/reverse?lat=${lat}&lng=${lng}`)
+              .then((rev) => {
+                if (!rev) return;
+                setGpsCoords((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        nearestName: rev.name || prev.nearestName,
+                        nearestSuburb: rev.suburb || prev.nearestSuburb,
+                        address: rev.address || prev.address,
+                      }
+                    : prev
+                );
+              })
+              .catch(() => {});
+          }
+          if (explicitSnap) {
+            setMapFocus({ lat, lng, zoom: 15, seq: Date.now() });
+          }
         } else {
-          // Keep live GPS dot tooltip accurate in background without touching pickup pin or input text
-          void apiRequest<{
-            name: string;
-            suburb: string;
-            address: string;
-          }>(`/api/places/reverse?lat=${lat}&lng=${lng}`)
-            .then((rev) => {
-              setGpsCoords((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      nearestName: rev.name || prev.nearestName,
-                      nearestSuburb: rev.suburb || prev.nearestSuburb,
-                      address: rev.address || prev.address,
-                    }
-                  : prev
-              );
-            })
-            .catch(() => {});
+          setGpsState('outside');
+          if (explicitSnap) {
+            setShowWorldGpsOnMap(true);
+            setMapFocus({ lat, lng, zoom: 14, seq: Date.now() });
+          }
         }
-        if (explicitSnap) {
-          setMapFocus({ lat, lng, zoom: 15, seq: Date.now() });
-        }
-      } else {
-        setGpsState('outside');
-        if (explicitSnap) {
-          setShowWorldGpsOnMap(true);
-          setMapFocus({ lat, lng, zoom: 14, seq: Date.now() });
-        }
+      } catch {
+        setGpsState('unavailable');
       }
     },
     []
